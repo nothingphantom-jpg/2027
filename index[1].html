@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, Anu ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0a1a;
+      --bg-mid: #16132b;
+      --gold: #f5d076;
+      --gold-soft: #e6b85c;
+      --rose: #ff7aa2;
+      --rose-soft: #ffb3c6;
+      --text-main: #f8f5ff;
+      --text-muted: #c8c1dc;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(245, 208, 118, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1f193d 0%, var(--bg-deep) 55%, #06050f 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Music Button */
+    .music-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(18, 14, 38, 0.85);
+      backdrop-filter: blur(10px);
+      color: var(--gold);
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(245, 208, 118, 0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .music-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(245, 208, 118, 0.35); }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 70px 16px 50px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(245, 208, 118, 0.08);
+      color: var(--gold);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .hero-portrait-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, var(--gold), var(--rose), var(--gold));
+      box-shadow: 0 0 40px rgba(255, 122, 162, 0.35), 0 0 70px rgba(245, 208, 118, 0.2);
+      margin-bottom: 26px;
+      animation: float 4s ease-in-out infinite;
+    }
+    .hero-portrait {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      border: 3px solid var(--bg-deep);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .hero h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.4rem, 9vw, 6.2rem);
+      font-weight: 400;
+      background: linear-gradient(90deg, #fff5d6, var(--gold), var(--rose-soft), #fff5d6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .hero .subtitle {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 2.6vw, 1.55rem);
+      color: var(--text-muted);
+      max-width: 720px;
+      margin-bottom: 30px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      color: #120d26;
+      font-weight: 600;
+      font-size: 0.98rem;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 10px 28px rgba(255, 122, 162, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 34px rgba(255, 122, 162, 0.48); }
+
+    /* Countdown */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(70px, 110px));
+      gap: 14px;
+      margin: 26px 0 32px;
+    }
+    .time-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 10px;
+      backdrop-filter: blur(8px);
+    }
+    .time-box .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .time-box .lbl {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section {
+      padding: 80px 0;
+    }
+    .sec-title {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+    .sec-title h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .sec-title p {
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Polaroid Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+    }
+    .polaroid {
+      background: #fdfaf3;
+      color: #2b223a;
+      padding: 14px 14px 20px;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      transform: rotate(var(--tilt, 0deg));
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03);
+      box-shadow: 0 24px 50px rgba(245, 208, 118, 0.25);
+      z-index: 3;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      object-position: center 20%;
+      border-radius: 3px;
+      display: block;
+    }
+    .polaroid .cap {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      text-align: center;
+      margin-top: 12px;
+      color: #2b223a;
+    }
+    .polaroid .subcap {
+      font-size: 0.78rem;
+      text-align: center;
+      color: #6b5f7d;
+      margin-top: 2px;
+    }
+
+    /* Kindness Flip Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 22px;
+    }
+    .flip-card {
+      perspective: 1000px;
+      height: 210px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.65s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--card-border);
+      background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      backdrop-filter: blur(10px);
+    }
+    .flip-front .emoji { font-size: 2.3rem; margin-bottom: 10px; }
+    .flip-front h3 { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.25rem; }
+    .flip-front span { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, rgba(255, 122, 162, 0.2), rgba(245, 208, 118, 0.14));
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    /* Love Letter */
+    .letter-card {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 36px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+    }
+    .letter-card p {
+      font-size: 1.05rem;
+      color: #f0e9ff;
+      margin-bottom: 16px;
+    }
+    .letter-sign {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.2rem;
+      color: var(--gold);
+      text-align: right;
+      margin-top: 18px;
+    }
+
+    /* Games */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .game-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+    }
+    .game-box h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .game-box p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+    .catch-area {
+      position: relative;
+      height: 220px;
+      border-radius: 14px;
+      background: rgba(11, 10, 26, 0.7);
+      border: 1px dashed rgba(245, 208, 118, 0.35);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .falling-heart {
+      position: absolute;
+      font-size: 1.8rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+    .falling-heart:hover { transform: scale(1.25); }
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mem-card {
+      height: 58px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(245, 208, 118, 0.12);
+      color: var(--gold);
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .mem-card.revealed, .mem-card.matched {
+      background: rgba(255, 122, 162, 0.28);
+      transform: scale(1.04);
+    }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .quiz-opt:hover { background: rgba(245, 208, 118, 0.18); }
+    .btn-sm {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .btn-sm:hover { background: rgba(245, 208, 118, 0.15); }
+
+    /* Wish Jar */
+    .wish-wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px;
+    }
+    .wish-input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .wish-input-row input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(0,0,0,0.35);
+      color: var(--text-main);
+      outline: none;
+    }
+    .wish-list {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .wish-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 122, 162, 0.18);
+      border: 1px solid rgba(255, 179, 198, 0.4);
+      font-size: 0.85rem;
+      color: var(--rose-soft);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 5, 15, 0.92);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 78vh;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    }
+    .lightbox .lb-cap {
+      margin-top: 14px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--gold);
+      text-align: center;
+    }
+    .lightbox .lb-close {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      font-size: 2rem;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 60px 20px 90px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 520px) {
+      .countdown-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .letter-card { padding: 26px 20px; }
+      .wish-input-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks-canvas"></canvas>
+
+  <button class="music-btn" id="music-toggle" onclick="toggleMusic()">
+    <span id="music-icon">🎵</span>
+    <span id="music-label">Play Music</span>
+  </button>
+
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="badge">✨ New Year Special • For Anu ✨</div>
+      <div class="hero-portrait-wrap">
+        <img src="images/anu2.jpg" alt="Anu" class="hero-portrait" />
+      </div>
+      <h1>Happy New Year 2027, Anu</h1>
+      <p class="subtitle">
+        Jaise humne 2026 saath mein bitaya, waise hi 2027 aur aane wali puri zindagi main tumhare saath bitana chahta hoon. Thank you for being the kindest, brightest part of my life. ❤️
+      </p>
+
+      <div class="countdown-grid" id="countdown">
+        <div class="time-box"><div class="num" id="cd-d">00</div><div class="lbl">Days</div></div>
+        <div class="time-box"><div class="num" id="cd-h">00</div><div class="lbl">Hours</div></div>
+        <div class="time-box"><div class="num" id="cd-m">00</div><div class="lbl">Mins</div></div>
+        <div class="time-box"><div class="num" id="cd-s">00</div><div class="lbl">Secs</div></div>
+      </div>
+
+      <a href="#gallery" class="btn-primary">Explore Our Story ↓</a>
+    </header>
+
+    <!-- Polaroid Photo Gallery -->
+    <section id="gallery">
+      <div class="sec-title">
+        <h2>Our 2026 Memories 📸</h2>
+        <p>Har ek photo mein tumhari woh pyari si vibe hai jo mere poore saal ko special bana deti hai. Tap any photo to view it up close.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="polaroid" style="--tilt: -2.2deg" onclick="openLightbox('images/anu1.jpg', 'Under the bright sky, making every moment peaceful ✨')">
+          <img src="images/anu1.jpg" alt="Anu memory 1" />
+          <div class="cap">Peaceful Vibes ✨</div>
+          <div class="subcap">2026 Special</div>
+        </div>
+        <div class="polaroid" style="--tilt: 1.8deg" onclick="openLightbox('images/anu2.jpg', 'Too cool, too gorgeous, always my favorite person 😎❤️')">
+          <img src="images/anu2.jpg" alt="Anu memory 2" />
+          <div class="cap">Main Character Energy 😎</div>
+          <div class="subcap">Always Shining</div>
+        </div>
+        <div class="polaroid" style="--tilt: -1.5deg" onclick="openLightbox('images/anu3.jpg', 'Double the smile, double the happiness 💕')">
+          <img src="images/anu3.jpg" alt="Anu memory 3" />
+          <div class="cap">Pretty Moments 💕</div>
+          <div class="subcap">My Comfort Person</div>
+        </div>
+        <div class="polaroid" style="--tilt: 2.3deg" onclick="openLightbox('images/anu4.jpg', 'That look that makes me smile every single time 🌸')">
+          <img src="images/anu4.jpg" alt="Anu memory 4" />
+          <div class="cap">Simply Adorable 🌸</div>
+          <div class="subcap">Golden Memories</div>
+        </div>
+        <div class="polaroid" style="--tilt: -1.8deg" onclick="openLightbox('images/anu5.jpg', 'Cutest soul with the kindest heart 🐾✨')">
+          <img src="images/anu5.jpg" alt="Anu memory 5" />
+          <div class="cap">Purest Kindness 🐾</div>
+          <div class="subcap">Sweetest Smile</div>
+        </div>
+        <div class="polaroid" style="--tilt: 1.6deg" onclick="openLightbox('images/anu6.jpg', 'Jhumka gira re... aur mera dil bhi 🪷✨')">
+          <img src="images/anu6.jpg" alt="Anu memory 6" />
+          <div class="cap">Jhumka Gira Re 🪷</div>
+          <div class="subcap">Desi Grace</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kindness Flip Cards -->
+    <section id="kindness">
+      <div class="sec-title">
+        <h2>Why You Are So Special 💛</h2>
+        <p>Tap each card to flip it and read a little reminder of how amazing you are.</p>
+      </div>
+      <div class="cards-grid">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><div class="emoji">🤍</div><h3>Your Kind Heart</h3><span>Tap to reveal</span></div>
+            <div class="flip-back">Tumhara nature itna kind aur gentle hai ki tumse baat karke har tension door ho jaati hai.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><div class="emoji">✨</div><h3>Your Smile</h3><span>Tap to reveal</span></div>
+            <div class="flip-back">Chahe din kitna bhi bura ho, tumhari ek smile sab kuch instantly better bana deti hai.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><div class="emoji">🌙</div><h3>Our 2026 Together</h3><span>Tap to reveal</span></div>
+            <div class="flip-back">2026 ki har memory, har hasi, aur har chhoti si baat mere dil ke sabse kareeb hai.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-front"><div class="emoji">♾️</div><h3>Our Forever</h3><span>Tap to reveal</span></div>
+            <div class="flip-back">Sirf 2027 hi nahi, main aane wale har saal aur apni puri zindagi tumhare saath bitana chahta hoon.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Love Letter -->
+    <section id="letter">
+      <div class="sec-title">
+        <h2>A Letter For You, Anu 💌</h2>
+        <p>From my heart straight to yours as we step into 2027.</p>
+      </div>
+      <div class="letter-card">
+        <p>Dear Anu,</p>
+        <p>2026 was truly special because I got to spend it with you. Through every laugh, every random conversation, and every quiet moment, you made everything feel lighter and brighter.</p>
+        <p>You are genuinely one of the kindest people I have ever known. The way you care, the way you smile, and the warmth you bring into my life mean more to me than words can explain.</p>
+        <p>As 2027 begins, my only wish is simple: more memories with you, more adventures together, and a lifetime of standing right beside you. Here's to 2027—and to forever with you.</p>
+        <div class="letter-sign">Always Yours ❤️</div>
+      </div>
+    </section>
+
+    <!-- Mini Games -->
+    <section id="games">
+      <div class="sec-title">
+        <h2>Fun Mini-Games For You 🎮</h2>
+        <p>Thoda sa play time! Score high and unlock extra sparkles.</p>
+      </div>
+      <div class="games-grid">
+        <!-- Game 1: Catch the Hearts -->
+        <div class="game-box">
+          <h3>💖 Catch the Hearts</h3>
+          <p>Tap the falling hearts before they disappear! Score: <strong id="catch-score" style="color:var(--gold)">0</strong></p>
+          <div class="catch-area" id="catch-area"></div>
+          <button class="btn-sm" onclick="startCatchGame()">Start Game</button>
+        </div>
+
+        <!-- Game 2: Memory Match -->
+        <div class="game-box">
+          <h3>🧩 Love Memory Match</h3>
+          <p>Match all pairs! Moves: <strong id="mem-moves" style="color:var(--gold)">0</strong></p>
+          <div class="memory-grid" id="memory-grid"></div>
+          <button class="btn-sm" onclick="initMemoryGame()">Reset Cards</button>
+        </div>
+
+        <!-- Game 3: Quick Quiz -->
+        <div class="game-box">
+          <h3>❓ Anu &amp; Me Quiz</h3>
+          <p id="quiz-q">Loading question...</p>
+          <div id="quiz-opts"></div>
+          <p id="quiz-feedback" style="color:var(--gold); font-weight:500; min-height:22px;"></p>
+          <button class="btn-sm" onclick="nextQuiz()">Next Question</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wish Jar -->
+    <section id="wishes">
+      <div class="sec-title">
+        <h2>Our 2027 Wish Jar 🌟</h2>
+        <p>Drop your favorite wish for 2027 and watch it stay saved here.</p>
+      </div>
+      <div class="wish-wrap">
+        <div class="wish-input-row">
+          <input type="text" id="wish-input" placeholder="Write a wish for 2027..." />
+          <button class="btn-primary" onclick="addWish()">Add Wish</button>
+        </div>
+        <div class="wish-list" id="wish-list"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <button class="btn-primary" onclick="launchFireworkBurst(8)" style="margin-bottom:24px;">Launch Finale Fireworks 🎆</button>
+      <p>Made with all my heart for <strong>Anu</strong> • Happy New Year 2027 ✨</p>
+    </footer>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lb-close">&times;</span>
+    <img id="lb-img" src="" alt="Enlarged memory" />
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+
+  <script>
+    /* Countdown to Jan 1, 2027 */
+    const targetDate = new Date('2027-01-01T00:00:00').getTime();
+    function updateCountdown() {
+      const now = Date.now();
+      let diff = targetDate - now;
+      if (diff <= 0) {
+        document.getElementById('cd-d').textContent = '00';
+        document.getElementById('cd-h').textContent = '00';
+        document.getElementById('cd-m').textContent = '00';
+        document.getElementById('cd-s').textContent = '00';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cd-d').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-h').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-m').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-s').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    /* Lightbox */
+    function openLightbox(src, cap) {
+      document.getElementById('lb-img').src = src;
+      document.getElementById('lb-cap').textContent = cap;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    /* Soft Romantic Music Box via Web Audio API */
+    let audioCtx = null, isPlaying = false, melodyTimer = null;
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25];
+    let noteIdx = 0;
+    function playNote(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.15);
+    }
+    function toggleMusic() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      isPlaying = !isPlaying;
+      document.getElementById('music-icon').textContent = isPlaying ? '⏸️' : '🎵';
+      document.getElementById('music-label').textContent = isPlaying ? 'Pause Music' : 'Play Music';
+      if (isPlaying) {
+        melodyTimer = setInterval(() => {
+          playNote(notes[noteIdx % notes.length]);
+          noteIdx++;
+        }, 580);
+      } else {
+        clearInterval(melodyTimer);
+      }
+    }
+
+    /* Fireworks Canvas */
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnFirework(x, y) {
+      const colors = ['#f5d076', '#ff7aa2', '#ffb3c6', '#fff2cc', '#a78bfa'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 40; i++) {
+        const angle = (Math.PI * 2 * i) / 40 + (Math.random() - 0.5) * 0.2;
+        const speed = 1.5 + Math.random() * 3.5;
+        particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: 1.5 + Math.random() * 2 });
+      }
+    }
+    function launchFireworkBurst(count = 3) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => spawnFirework(Math.random() * W * 0.8 + W * 0.1, Math.random() * H * 0.45 + H * 0.1), i * 260);
+      }
+    }
+    setInterval(() => spawnFirework(Math.random() * W, Math.random() * H * 0.45 + 40), 2200);
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      particles = particles.filter(p => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.alpha -= 0.014;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    /* Game 1: Catch the Hearts */
+    let catchScore = 0, catchInterval = null;
+    function startCatchGame() {
+      catchScore = 0;
+      document.getElementById('catch-score').textContent = '0';
+      const area = document.getElementById('catch-area');
+      area.innerHTML = '';
+      clearInterval(catchInterval);
+      catchInterval = setInterval(() => {
+        const h = document.createElement('div');
+        h.className = 'falling-heart';
+        h.textContent = ['💖','💕','❤️','✨'][Math.floor(Math.random() * 4)];
+        h.style.left = Math.random() * (area.clientWidth - 36) + 'px';
+        h.style.top = '-30px';
+        area.appendChild(h);
+        let top = -30;
+        const fall = setInterval(() => {
+          top += 3.5;
+          h.style.top = top + 'px';
+          if (top > area.clientHeight) { clearInterval(fall); h.remove(); }
+        }, 30);
+        h.onclick = () => {
+          catchScore++;
+          document.getElementById('catch-score').textContent = catchScore;
+          clearInterval(fall);
+          h.remove();
+        };
+      }, 700);
+      setTimeout(() => clearInterval(catchInterval), 16000);
+    }
+
+    /* Game 2: Memory Match */
+    const symbols = ['💖','✨','🌙','🌹','💖','✨','🌙','🌹'];
+    let flipped = [], matchedCount = 0, moves = 0;
+    function initMemoryGame() {
+      const grid = document.getElementById('memory-grid');
+      grid.innerHTML = '';
+      flipped = []; matchedCount = 0; moves = 0;
+      document.getElementById('mem-moves').textContent = '0';
+      const deck = [...symbols].sort(() => Math.random() - 0.5);
+      deck.forEach(sym => {
+        const btn = document.createElement('button');
+        btn.className = 'mem-card';
+        btn.dataset.sym = sym;
+        btn.textContent = '?';
+        btn.onclick = () => {
+          if (btn.classList.contains('revealed') || btn.classList.contains('matched') || flipped.length === 2) return;
+          btn.classList.add('revealed');
+          btn.textContent = sym;
+          flipped.push(btn);
+          if (flipped.length === 2) {
+            moves++;
+            document.getElementById('mem-moves').textContent = moves;
+            const [a, b] = flipped;
+            if (a.dataset.sym === b.dataset.sym) {
+              a.classList.add('matched'); b.classList.add('matched');
+              matchedCount += 2; flipped = [];
+              if (matchedCount === symbols.length) launchFireworkBurst(4);
+            } else {
+              setTimeout(() => {
+                a.classList.remove('revealed'); b.classList.remove('revealed');
+                a.textContent = '?'; b.textContent = '?';
+                flipped = [];
+              }, 700);
+            }
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+    initMemoryGame();
+
+    /* Game 3: Quick Quiz */
+    const quizData = [
+      { q: 'What is the best thing about Anu?', opts: ['Her kindness & smile', 'Her patience', 'Her vibe', 'All of the above ❤️'], ans: 3 },
+      { q: 'Who makes every year feel brighter?', opts: ['Only Anu ✨', 'Nobody else', 'Still Anu!', 'Definitely Anu!'], ans: 0 },
+      { q: 'How long do I want us together?', opts: ['Just 2027', 'A few years', 'Forever & always ♾️'], ans: 2 }
+    ];
+    let qIdx = 0;
+    function renderQuiz() {
+      const item = quizData[qIdx % quizData.length];
+      document.getElementById('quiz-q').textContent = item.q;
+      document.getElementById('quiz-feedback').textContent = '';
+      const wrap = document.getElementById('quiz-opts');
+      wrap.innerHTML = '';
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-opt';
+        b.textContent = opt;
+        b.onclick = () => {
+          document.getElementById('quiz-feedback').textContent = i === item.ans ? 'Spot on! You got it right ✨' : 'Haha close, try the sweetest answer! 💛';
+        };
+        wrap.appendChild(b);
+      });
+    }
+    function nextQuiz() { qIdx++; renderQuiz(); }
+    renderQuiz();
+
+    /* Wish Jar */
+    const defaultWishes = ['More laughs in 2027 ✨', 'Happy days together ❤️', 'Always kind & bright 🌸'];
+    function loadWishes() {
+      const saved = JSON.parse(localStorage.getItem('anu_2027_wishes') || 'null') || defaultWishes;
+      const list = document.getElementById('wish-list');
+      list.innerHTML = '';
+      saved.forEach(w => {
+        const pill = document.createElement('div');
+        pill.className = 'wish-pill';
+        pill.textContent = w;
+        list.appendChild(pill);
+      });
+    }
+    function addWish() {
+      const inp = document.getElementById('wish-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      const saved = JSON.parse(localStorage.getItem('anu_2027_wishes') || 'null') || [...defaultWishes];
+      saved.unshift(val);
+      localStorage.setItem('anu_2027_wishes', JSON.stringify(saved));
+      inp.value = '';
+      loadWishes();
+    }
+    loadWishes();
+  </script>
+</body>
+</html>
